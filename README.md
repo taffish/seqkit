@@ -4,6 +4,8 @@ SeqKit **2.14.0-r1**: the official SeqKit FASTA/FASTQ toolkit, including lightwe
 BAM inspection, terminal histograms and static plots. This is a thin tool app,
 not a workflow or an alignment suite.
 
+> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
+
 ## Identity and installation
 
 - TAFFISH package: `seqkit 2.14.0-r1`; command: `taf-seqkit`.
@@ -164,3 +166,7 @@ Never overwrite a published image tag/release to apply a fix.
 - [Release v2.14.0](https://github.com/shenwei356/seqkit/releases/tag/v2.14.0)
 - Shen, Sipos and Zhao (2024), SeqKit2. DOI: `10.1002/imt2.191`.
 - Shen et al. (2016), SeqKit. DOI: `10.1371/journal.pone.0163962`; PMID: `27706213`.
+
+## Citing TAFFISH
+
+Han K et al. [TAFFISH: shell-native command-level reproducibility for bioinformatics](https://doi.org/10.1093/bioinformatics/btag825). *Bioinformatics*. 2026;42(12):btag825.
