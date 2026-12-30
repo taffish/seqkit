@@ -8,6 +8,10 @@ SeqKit turns FASTA and FASTQ files into sequence summaries, selected records and
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
+## What's Included
+
+**SeqKit 2.14.0** provides the `seqkit` executable. Choose a subcommand after it, as in `seqkit stats`. External aligners and SAMtools are separate tools.
+
 ## Installation
 
 New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
