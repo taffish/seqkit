@@ -1,7 +1,7 @@
 [package]
 name = "seqkit"
 kind = "tool"
-version = "2.14.0"
+version = "2.15.0"
 release = 1
 license = "Apache-2.0"
 main = "src/main.taf"
@@ -17,7 +17,7 @@ pipe = true
 command_mode = true
 
 [container]
-image = "ghcr.io/taffish/seqkit:2.14.0-r1"
+image = "ghcr.io/taffish/seqkit:2.15.0-r1"
 dockerfile = "docker/Dockerfile"
 build_platforms = "linux/amd64,linux/arm64"
 
@@ -33,9 +33,9 @@ type = "github"
 repo = "shenwei356/seqkit"
 homepage = "https://bioinf.shenwei.me/seqkit/"
 manual = "https://bioinf.shenwei.me/seqkit/usage/"
-release_url = "https://github.com/shenwei356/seqkit/releases/tag/v2.14.0"
-downloads = "https://github.com/shenwei356/seqkit/releases/download/v2.14.0/seqkit_linux_amd64.tar.gz; https://github.com/shenwei356/seqkit/releases/download/v2.14.0/seqkit_linux_arm64.tar.gz"
-version = "2.14.0"
+release_url = "https://github.com/shenwei356/seqkit/releases/tag/v2.15.0"
+downloads = "https://github.com/shenwei356/seqkit/releases/download/v2.15.0/seqkit_linux_amd64.tar.gz; https://github.com/shenwei356/seqkit/releases/download/v2.15.0/seqkit_linux_arm64.tar.gz"
+version = "2.15.0"
 license = "MIT"
 citation = "Shen, Sipos and Zhao 2024; Shen et al. 2016"
 doi = "10.1002/imt2.191; 10.1371/journal.pone.0163962"
@@ -47,4 +47,4 @@ strip_prefix = "v"
 backend = "docker"
 timeout = 120
 exist = ["seqkit", "sh", "bash", "grep", "awk", "cut", "cmp", "cp", "mktemp", "tail", "ldd", "rm", "mkdir"]
-test = ["sh /opt/seqkit/share/smoke.sh identity", "sh /opt/seqkit/share/smoke.sh basic", "sh /opt/seqkit/share/smoke.sh search", "sh /opt/seqkit/share/smoke.sh convert", "sh /opt/seqkit/share/smoke.sh compression", "sh /opt/seqkit/share/smoke.sh delta", "sh /opt/seqkit/share/smoke.sh replace", "sh /opt/seqkit/share/smoke.sh monitor", "sh /opt/seqkit/share/smoke.sh bam"]
+test = ["sh /opt/seqkit/share/smoke.sh identity", "sh /opt/seqkit/share/smoke.sh basic", "sh /opt/seqkit/share/smoke.sh search", "sh /opt/seqkit/share/smoke.sh convert", "sh /opt/seqkit/share/smoke.sh compression", "sh /opt/seqkit/share/smoke.sh delta", "sh /opt/seqkit/share/smoke.sh replace", "sh /opt/seqkit/share/smoke.sh monitor", "sh /opt/seqkit/share/smoke.sh bam", "sh /opt/seqkit/share/smoke.sh paired"]

@@ -1,44 +1,63 @@
-taf-seqkit 2.14.0-r1
+taf-seqkit 2.15.0-r1
+Inspect FASTA, FASTQ and BAM files or convert and select records with SeqKit.
 
-Manipulate FASTA/FASTQ sequences and inspect BAM alignments with SeqKit.
-
-Quick start:
+Start in a writable directory containing reads.fa and reads.fq.gz.
   taf-seqkit seqkit stats reads.fa reads.fq.gz
-  taf-seqkit seqkit fq2fa reads.fq.gz -o reads.fa
+  Read the table on stdout. Each input has a row with counts and lengths.
+  taf-seqkit seqkit fq2fa reads.fq.gz -o converted.fa
   taf-seqkit seqkit seq -m 100 -M 10000 contigs.fa -o filtered.fa
   taf-seqkit seqkit grep -f ids.txt sequences.fa -o selected.fa
   taf-seqkit seqkit locate -p ACGT genome.fa -o motifs.tsv
+  Put one ID per line in ids.txt. Use fresh output names for each example.
 
-Help and versions:
-  taf-seqkit --help                 This usage help.
+Help and versions
+  taf-seqkit --help                 This usage guide.
   taf-seqkit --version              TAFFISH package version.
   taf-seqkit --compile              Generated runner.
   taf-seqkit -- --help              Upstream help.
   taf-seqkit seqkit version         Upstream version.
-  taf-seqkit seqkit replace --help  Subcommand help.
-  Include "seqkit" before subcommands; "taf-seqkit stats" is ambiguous.
+  taf-seqkit seqkit replace --help  Subcommand options.
+  Include seqkit before a subcommand. Otherwise the launcher may try to run
+  the subcommand itself as a separate executable.
 
-Backends (Linux amd64/arm64 images):
+Choose a backend
   TAFFISH_CONTAINER_BACKEND=docker taf-seqkit seqkit stats reads.fa
   TAFFISH_CONTAINER_BACKEND=podman taf-seqkit seqkit stats reads.fa
   TAFFISH_CONTAINER_BACKEND=apptainer taf-seqkit seqkit stats reads.fa
-  Apptainer requires Linux; on macOS use Docker or Podman.
+  Apptainer requires Linux. On macOS use Docker or Podman.
 
-Files, pipes and indexes:
-  Run from a writable working directory; it is mounted into the container.
-  Input paths must be visible there or through an explicit read-only bind.
-  Most commands read stdin and write stdout; prefer -o for named outputs.
+Files and pipes
+  The working directory is mounted into the container. Use one stdin source.
+  Never use the file feeding stdin as output. In Docker and Podman, if you
+  redirect a host file to stdin for seqkit seq and -o names that same file,
+  the default check can miss the match. SeqKit may overwrite or empty the
+  original input and exit 0. Keep a backup, write to a new, physically
+  separate file and verify both files.
   taf-seqkit seqkit seq -r -p - < reads.fa > reverse-complement.fa
-  taf-seqkit seqkit seq reads.fa -o compressed.fa.lz4
-  Existing -o files can be overwritten; choose a new output path to keep them.
-  taf-seqkit seqkit faidx genome.fa chr1:1000-2000 -o region.fa
-  faidx writes genome.fa.fai beside its input (-f uses genome.fa.seqkit.fai).
-  For read-only input, prepare a matching index first, or copy the reference
-  to writable storage. Do not request -U index updates on a read-only bind.
-  For paths with spaces, quote the argument for the generated shell as well:
-    taf-seqkit seqkit stats '"input sequences.fa"'
+  taf-seqkit seqkit seq reads.fa -o compressed.fa.gz
+  .gz, .bgz and .bgzf outputs default to BGZF. Add --out-gzip for ordinary
+  .gz output. Standard output remains uncompressed.
+  For spaces, quote the path for the generated shell as well.
+  taf-seqkit seqkit stats '"input sequences.fa"'
 
-Read a directory outside the working directory:
+Pairing and indexes
+  taf-seqkit seqkit mergepe -1 R1.fq -2 R2.fq -s -o interleaved.fq
+  Use matching formats and IDs in the same order. Each first mate precedes
+  its second mate. A late mismatch can leave earlier pairs in the output.
+  Check the exit status and rerun corrected inputs in a new file.
+  taf-seqkit seqkit faidx genome.fa chr1:1000-2000 -o region.fa
+  faidx needs plain or BGZF files. FASTA defaults to .fai and FASTQ to
+  .fai.bin. Text indexes keep the first duplicate ID, compact indexes all.
+  -f uses .seqkit.fai. BGZF text indexes also need .gzi. Missing IDs cause
+  a nonzero exit even when the output contains other requested records.
+  Indexes sit beside inputs. A stale .fai can return new data under an old
+  ID and exit 0, even after a same-size edit. After editing or recompressing,
+  use faidx -U with the same flags on a writable copy. Prepare matching
+  indexes before mounting read-only. Indexed subseq and two-pass sort,
+  shuffle or split may write .seqkit.fai and .gzi. A kept temporary file
+  in container /tmp may disappear on exit. Use a separate writable mount.
+
+Read from outside the working directory
   TAFFISH_DOCKER_RUN_ARGS='-v /data/references:/input:ro' \
     TAFFISH_CONTAINER_BACKEND=docker taf-seqkit seqkit stats /input/ref.fa
   TAFFISH_PODMAN_RUN_ARGS='-v /data/references:/input:ro' \
@@ -46,24 +65,36 @@ Read a directory outside the working directory:
   TAFFISH_APPTAINER_RUN_ARGS='--bind /data/references:/input:ro' \
     TAFFISH_CONTAINER_BACKEND=apptainer taf-seqkit seqkit stats /input/ref.fa
 
-Monitoring and plots (terminal output or static files, not a browser GUI):
+Monitoring and plots
   taf-seqkit seqkit bam -s alignments.bam 2> bam-stats.tsv
   taf-seqkit seqkit watch -B 20 -W 0 -O lengths.png reads.fq.gz
-  Use .pdf or .svg instead of .png for those formats; open on the host.
-  TAFFISH_CONTAINER_BACKEND=docker taf-seqkit seqkit watch -O lengths.png reads.fa
-  TAFFISH_CONTAINER_BACKEND=podman taf-seqkit seqkit watch -O lengths.png reads.fa
-  TAFFISH_CONTAINER_BACKEND=apptainer taf-seqkit seqkit watch -O lengths.png reads.fa
+  Open the PNG, PDF or SVG on the host. The same plot options work with
+  the three backend selections above.
   taf-seqkit seqkit scat -f -i fasta input-directory -o combined.fa
-  scat -f finishes after existing files; without -f it keeps watching (Ctrl-C).
-  BAM --exec-before/--exec-after run Bash commands inside this container;
-  external aligners and Samtools are not included.
+  -f finishes after existing files. Without it scat watches until stopped.
+  BAM --exec-before and --exec-after run Bash in the container. Only use
+  trusted commands. External aligners and Samtools are separate tools.
 
-Version-specific notes:
-  Explicit seq -w also wraps FASTQ sequence and quality lines in 2.14.0.
-  replace -s supports deletion/equal-length FASTQ edits; expansion is rejected.
-  stats/monitor errors are not successful empty results; check the exit code.
-  No database/model download is needed. Reference sequences are user inputs.
-
-More commands and options: taf-seqkit seqkit --help
+Protect your data
+  Use new output paths. Existing -o files, plots and matching files in
+  output directories may be replaced without --force. Shell output redirects
+  can truncate files before SeqKit starts. With seq --skip-file-check,
+  a symbolic or hard link from the output to the input can empty the
+  original input and still exit 0. Keep file checks on and use copies.
+  On macOS with Podman, if a container empties a shared file and the host
+  immediately restores it in place, seqkit seq may still read an empty file
+  and write an empty new output with exit 0 while the host file is intact.
+  Restore a new input file from a verified backup and use a new output file.
+  Verify the input inside the container and check the actual output.
+  Check the exit code, stderr and record counts. stats --skip-err can exit
+  successfully with incomplete results. Rerun failures in a fresh directory.
+  rmdup -b can discard unique records. Omit -b when exact results matter.
+  If rmdup outputs share stdout, it can close early with only duplicate data.
+  Using --dup-num-file - and --dup-seqs-file - can leave a new -o file empty.
+  rmdup may exit 255. Use separate new files. Check exit status and results.
+  head and split2 now use decimal length suffixes (1K = 1000).
+  Explicit seq -w wraps FASTQ sequence and quality lines. replace -s rejects
+  longer FASTQ replacements. Use genautocomplete --file with a fresh path.
+  No database or model download is required. Only an explicit version -u
+  checks GitHub for updates over HTTPS.
 Manual: https://bioinf.shenwei.me/seqkit/usage/
-Packaging, licenses and validation scope: repository README and release notes.

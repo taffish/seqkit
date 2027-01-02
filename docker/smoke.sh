@@ -20,10 +20,10 @@ cd "$3"
 case "$mode" in
   identity)
     seqkit version > version.txt
-    grep -Fx 'seqkit v2.14.0' version.txt
+    grep -Fx 'seqkit v2.15.0' version.txt
     seqkit --help > help.txt
     grep -F 'SeqKit -- a cross-platform and ultrafast toolkit' help.txt
-    for cmd in faidx scat seq sliding stats subseq translate watch convert fa2fq fq2fa fx2tab tab2fx amplicon fish grep locate common duplicate head head-genome pair range rmdup sample sample2 split split2 concat mutate rename replace restart sana shuffle sort bam merge-slides sum genautocomplete version; do
+    for cmd in faidx scat seq sliding stats subseq translate watch convert fa2fq fq2fa fx2tab tab2fx amplicon fish grep locate common duplicate head head-genome mergepe pair range rmdup sample sample2 split split2 concat mutate rename replace restart sana shuffle sort bam merge-slides sum genautocomplete version; do
         seqkit "$cmd" --help > subhelp.txt
         grep -F 'Usage:' subhelp.txt
     done
@@ -83,12 +83,28 @@ case "$mode" in
     cp /opt/seqkit/share/fixtures/reads.fq.bgz reads.fq.bgz
     seqkit seq reads.fq.bgz > bgzf.fq
     cmp reads.fq bgzf.fq
-    for ext in gz xz zst bz2 lz4; do
+    for ext in gz bgz bgzf xz zst bz2 lz4; do
         seqkit seq reads.fq -o "reads.fq.$ext"
         test -s "reads.fq.$ext"
         seqkit seq "reads.fq.$ext" > round.fq
         cmp reads.fq round.fq
     done
+    ;;
+  paired)
+    printf '@a\nAC\n+\nAB\n@b\nTT\n+\nCD\n' > one.fq
+    printf '@a\nGT\n+\nEF\n@b\nAA\n+\nGH\n' > two.fq
+    printf '@a/1\nAC\n+\nAB\n@a/2\nGT\n+\nEF\n@b/1\nTT\n+\nCD\n@b/2\nAA\n+\nGH\n' > expected.fq
+    seqkit mergepe -1 one.fq -2 two.fq -s -o paired.fq.gz
+    seqkit seq paired.fq.gz > actual.fq
+    cmp expected.fq actual.fq
+    seqkit faidx paired.fq.gz b/2 > selected.fq
+    test -s paired.fq.gz.fai.bin
+    printf '@b/2\nAA\n+\nGH\n' > mate.fq
+    cmp mate.fq selected.fq
+    cp one.fq unchanged.fq
+    if seqkit seq one.fq -o one.fq > output.txt 2> conflict.txt; then exit 1; fi
+    grep -F 'input and output files cannot be the same' conflict.txt
+    cmp one.fq unchanged.fq
     ;;
   delta)
     printf '>a\nAAAA\n>b\nAAAA\n>c\nAAAA\n>d\nAAAA\n' > equal.fa
